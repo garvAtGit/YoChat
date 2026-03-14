@@ -1,42 +1,307 @@
+/* ═══════════════════════════════════════════════
+   YoChat — Velvet Ember Design System
+   Palette: #0D0608 base, #FF2D7A rose, #C8964A gold
+   ═══════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400&display=swap');
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-base:          #ECEFF4;
+  --bg-panel:         #FFFFFF;
+  --bg-glass:         rgba(255, 255, 255, 0.45);
+  --accent-primary:   #FFD1DC;
+  --accent-deep:      #E2F0CB;
+  --accent-glow:      #B5EAD7;
+  --accent-warm:      #4C566A; /* Deep slategrey to soften against pastels */
+  --accent-gold:      #C7CEEA;
+  --online:           #77DD77;
+  --text-muted:       rgba(46, 52, 64, 0.55);
+  --sidebar-width:    300px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%; max-height: 100%;
+  overflow: hidden;
+  background: var(--bg-base);
 }
 
-html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--accent-warm);
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+h1, h2, h3, h4, h5, h6, .label {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  color: var(--accent-warm);
 }
 
-* {
+a { color: inherit; text-decoration: none; }
+
+/* ── Glass Panel ────────────────────────────── */
+.glass-panel {
+  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.02) 100%);
+  border-radius: 32px;
+  /* Multi-directional specular borders */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top-color: rgba(255, 255, 255, 0.8);
+  border-left-color: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 8px 32px rgba(46, 52, 64, 0.08),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(255, 209, 220, 0.4);
+  position: relative;
+  filter: drop-shadow(0 8px 24px rgba(46, 52, 64, 0.04));
+  contain: layout style;
+}
+
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  mix-blend-mode: soft-light;
+  z-index: 0;
+}
+
+/* ── Glass Input ────────────────────────────── */
+.glass-input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  padding: 12px 20px;
+  color: var(--accent-warm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  outline: none;
+  transition: all 0.3s;
+  position: relative;
+  z-index: 1;
+}
+.glass-input::placeholder { color: var(--text-muted); }
+.glass-input:focus {
+  background: rgba(255,255,255,0.4);
+}
+
+/* Sonar ping on focus */
+@keyframes sonar-ping {
+  0%   { box-shadow: 0 0 0   0  rgba(255,209,220,0.6); }
+  40%  { box-shadow: 0 0 0 6px rgba(255,209,220,0.3); }
+  70%  { box-shadow: 0 0 0 14px rgba(255,209,220,0.1); }
+  100% { box-shadow: 0 0 0 22px rgba(255,209,220,0); }
+}
+
+/* ── Glass Button ───────────────────────────── */
+.glass-button {
+  background: var(--accent-gold);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  padding: 12px 24px;
+  color: var(--accent-warm);
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
+  box-shadow: 0 4px 12px rgba(199, 206, 234, 0.5);
+  white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+  will-change: transform;
+}
+.glass-button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.glass-button:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* ── Bubble Rise Animation ──────────────────── */
+@keyframes bubble-rise {
+  0%   { opacity: 0; transform: scale(0) translateY(20px); }
+  50%  { opacity: 0.9; transform: scale(1.05) translateY(-6px) rotate(0.5deg); }
+  80%  { transform: scale(0.97) translateY(2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-bubble {
+  animation: bubble-rise 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+}
+
+/* ── Bioluminescent Online Dot ──────────────── */
+@keyframes online-pulse {
+  0%, 100% { box-shadow: 0 0 0   0 rgba(119,221,119,0.5); }
+  50%       { box-shadow: 0 0 0 4px rgba(119,221,119,0); }
+}
+.online-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--online);
+  animation: online-pulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* ── Active Chat Bar ────────────────────────── */
+@keyframes aura-breathe {
+  0%, 100% { background: rgba(255,209,220,0.15); }
+  50%       { background: rgba(255,209,220,0.3); }
+}
+
+/* ── Input Pulse ────────────────────────────── */
+@keyframes input-pulse {
+  0%, 100% { transform: scale(1.000); }
+  50%       { transform: scale(1.004); }
+}
+
+/* ── Username shimmer ───────────────────────── */
+@keyframes shimmer-sweep {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.username-shimmer {
+  background: linear-gradient(90deg,
+    var(--accent-warm) 0%,
+    var(--accent-glow) 40%,
+    var(--accent-primary) 60%,
+    var(--accent-warm) 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-sweep 2.5s linear infinite;
+}
+
+/* ── Logo dot animation ─────────────────────── */
+@keyframes logo-dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.4); opacity: 0.7; }
+}
+
+/* ── Scrollbar ──────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(199,206,234,0.6);
+  border-radius: 99px;
+}
+
+/* ── Timestamp stagger ──────────────────────── */
+@keyframes char-dissolve { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Layout & Responsiveness ────────────────── */
+.app-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  padding: 16px;
+  gap: 16px;
+  overflow: hidden;
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.sidebar-wrapper {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  transition: width 0.3s ease;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.chat-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.mobile-back-button {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--accent-warm);
+  cursor: pointer;
+  padding: 8px;
+  margin-right: -4px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.mobile-back-button:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+.floating-logout {
+  position: fixed;
+  top: 28px;
+  right: 28px;
+  padding: 8px 18px;
+  font-size: 0.78rem;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 16px;
+  color: var(--accent-warm);
+  z-index: 200;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(46,52,64,0.08);
+  background: transparent;
+  cursor: pointer;
+}
+
+.floating-logout:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 260px;
   }
 }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 8px;
+    gap: 0;
+  }
+
+  .sidebar-wrapper {
+    width: 100%;
+  }
+
+  .chat-wrapper {
+    width: 100%;
+    display: none; /* Hidden by default on mobile */
+  }
+
+  /* When a chat is active on mobile */
+  .app-container.chat-active .sidebar-wrapper {
+    display: none;
+  }
+  
+  .app-container.chat-active .chat-wrapper {
+    display: flex;
+  }
+
+  .mobile-back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .floating-logout {
+    top: 16px;
+    right: 16px;
+    padding: 6px 14px;
+    font-size: 0.7rem;
+  }
+}
+
