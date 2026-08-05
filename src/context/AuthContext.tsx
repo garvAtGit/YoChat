@@ -2,14 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { subscribeToAuthChanges, subscribeToUsers } from '../services/dataService';
-
-export interface UserData {
-  uid: string;
-  email?: string;
-  username?: string;
-  searchName?: string;
-  [key: string]: any;
-}
+import { UserData } from '../types/chat';
 
 interface AuthContextType {
   user: any;
@@ -36,7 +29,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setLoading(false);
     });
 
-    const unsubscribeUsers = subscribeToUsers((usersList: any) => {
+    const unsubscribeUsers = subscribeToUsers((usersList: UserData[]) => {
       setAllUsers(usersList);
     });
 

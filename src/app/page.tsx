@@ -9,16 +9,17 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', width: '100%' }}>
-        <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center' }}>
-          <h2 style={{ animation: 'pulse 1.5s infinite' }}>Loading YoChat...</h2>
+      <div className="page-shell">
+        <div className="glass-panel panel-loading">
+          <h2>Loading YoChat…</h2>
+          <p>Preparing your liquid chat experience.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <main style={{ height: '100vh', width: '100vw', overflow: 'hidden' }}>
+    <main className="page-shell">
       {user ? <ChatApp /> : <Auth />}
     </main>
   );

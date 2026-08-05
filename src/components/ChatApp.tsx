@@ -5,14 +5,25 @@ import { useAuth } from '@/context/AuthContext';
 import { getChatId, initializeChat, logout } from '@/services/dataService';
 import Sidebar from '@/components/Sidebar';
 import ChatWindow from '@/components/ChatWindow';
+import { UserData } from '@/types/chat';
+
+interface ActiveChat {
+  id: string;
+  otherUser: UserData;
+}
 
 export default function ChatApp() {
   const { user, allUsers } = useAuth();
-  const [activeChat, setActiveChat] = useState<any>(null);
+  const [activeChat, setActiveChat] = useState<ActiveChat | null>(null);
 
-  const handleSelectUserAction = async (otherUser: any) => {
+  const handleSelectUserAction = async (otherUser: UserData) => {
     if (!user || !otherUser?.uid) return;
-    const myProfile = allUsers.find(u => u.uid === user.uid) || { uid: user.uid, username: user.email };
+    const myProfile: UserData = allUsers.find((u) => u.uid === user.uid) || {
+      uid: user.uid,
+      username: user.email || 'You',
+      email: user.email,
+    };
+
     const chatId = getChatId(user.uid, otherUser.uid);
     await initializeChat(chatId, myProfile, otherUser);
     setActiveChat({ id: chatId, otherUser });
@@ -28,11 +39,7 @@ export default function ChatApp() {
         <ChatWindow activeChat={activeChat} onBack={() => setActiveChat(null)} />
       </div>
 
-      {/* Floating Logout */}
-      <button
-        onClick={() => logout()}
-        className="os-liquid-glass floating-logout"
-      >
+      <button onClick={() => logout()} className="glass-button logout-pill" aria-label="Log out">
         Logout
       </button>
     </div>

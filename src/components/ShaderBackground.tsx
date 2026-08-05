@@ -128,8 +128,17 @@ export default function ShaderBackground() {
     const uMouse = gl.getUniformLocation(prog, "uMouse");
     const uRes = gl.getUniformLocation(prog, "uResolution");
 
-    // Static mouse position (center)
-    const mouse = { x: 0.5, y: 0.5 };
+    // Dynamic mouse tracking with smooth lerping
+    let targetMouse = { x: 0.5, y: 0.5 };
+    let currentMouse = { x: 0.5, y: 0.5 };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      targetMouse.x = e.clientX / window.innerWidth;
+      targetMouse.y = 1.0 - (e.clientY / window.innerHeight); // Invert y for shader coordinate space
+    };
+    
+    // Normalize scroll coords for mobile dragging could be added here, but pointermove covers touch dragging usually!
+    window.addEventListener("pointermove", handlePointerMove);
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -141,10 +150,28 @@ export default function ShaderBackground() {
 
     let raf: number;
     const start = performance.now();
+    
+    // Smooth lerp function
+    const lerp = (start: number, end: number, amt: number) => {
+      return (1 - amt) * start + amt * end;
+    };
+
     const render = () => {
       const t = (performance.now() - start) / 1000;
+      
+      // Buttery smooth tracking (approximate exponential easing)
+      currentMouse.x = lerp(currentMouse.x, targetMouse.x, 0.03);
+      currentMouse.y = lerp(currentMouse.y, targetMouse.y, 0.03);
+
       gl.uniform1f(uTime, t);
-      gl.uniform2f(uMouse, mouse.x, mouse.y);
+      // Pass coordinates from 0 to 1, centered around 0 in shader is done via uMouse * 0.5 + 0.5 but our shader maps
+      // mouse directly via (targetMouse * 2 - 1) into shader inputs. Wait, the shader expects mouse in -1 to 1:
+      // In the shader: vec2 mouse = uMouse * 0.5 + 0.5; -> meaning it expects -1 to 1 to scale to 0..1
+      // So let's map our 0..1 tracking to -1..1
+      const shaderMouseX = currentMouse.x * 2.0 - 1.0;
+      const shaderMouseY = currentMouse.y * 2.0 - 1.0;
+
+      gl.uniform2f(uMouse, shaderMouseX, shaderMouseY);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       raf = requestAnimationFrame(render);
@@ -154,6 +181,7 @@ export default function ShaderBackground() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", handlePointerMove);
     };
   }, []);
 

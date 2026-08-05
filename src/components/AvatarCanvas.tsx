@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 
 const AVATAR_VERT = `
 attribute vec2 a_position;
@@ -92,14 +92,31 @@ function userSeed(name: string) {
   return (sum % 256) / 256;
 }
 
+// Target ~12fps (83ms per frame) to save GPU
+const FRAME_INTERVAL = 83;
+
 export default function AvatarCanvas({ username, size = 48 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isVisibleRef = useRef(true);
+
+  // IntersectionObserver callback to track visibility
+  const observerCallback = useCallback((entries: IntersectionObserverEntry[]) => {
+    entries.forEach(entry => {
+      isVisibleRef.current = entry.isIntersecting;
+    });
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     canvas.width  = size;
     canvas.height = size;
+
+    // Set up IntersectionObserver for visibility gating
+    const observer = new IntersectionObserver(observerCallback, {
+      threshold: 0.1,
+    });
+    observer.observe(canvas);
 
     const gl = canvas.getContext("webgl", {
       powerPreference: "high-performance",
@@ -130,15 +147,26 @@ export default function AvatarCanvas({ username, size = 48 }: Props) {
 
     let raf: number;
     const start = performance.now();
-    const render = () => {
-      gl.uniform1f(uTime, (performance.now() - start) / 1000);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      raf = requestAnimationFrame(render);
-    };
-    render();
+    let lastFrameTime = 0;
 
-    return () => cancelAnimationFrame(raf);
-  }, [username, size]);
+    const render = (now: number) => {
+      raf = requestAnimationFrame(render);
+
+      // Skip if off-screen or if not enough time has passed (throttle to ~12fps)
+      if (!isVisibleRef.current) return;
+      if (now - lastFrameTime < FRAME_INTERVAL) return;
+      lastFrameTime = now;
+
+      gl.uniform1f(uTime, (now - start) / 1000);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    raf = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [username, size, observerCallback]);
 
   return (
     <canvas
